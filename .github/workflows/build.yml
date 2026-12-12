@@ -16,13 +16,15 @@ jobs:
           sudo apt-get install -y zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake gettext lib32stdc++6 lib32z1
           pip install --break-system-packages buildozer cython==0.29.36
 
-      - name: Collega build-tools e aidl nella cartella esatta di Buildozer
+      - name: Collega tutto l'SDK Android preinstallato da GitHub
         run: |
           mkdir -p /home/runner/.buildozer/android/platform/android-sdk
           ln -sfn /usr/local/lib/android/sdk/build-tools /home/runner/.buildozer/android/platform/android-sdk/build-tools
           ln -sfn /usr/local/lib/android/sdk/platforms /home/runner/.buildozer/android/platform/android-sdk/platforms
           ln -sfn /usr/local/lib/android/sdk/platform-tools /home/runner/.buildozer/android/platform/android-sdk/platform-tools
-          ls -la /home/runner/.buildozer/android/platform/android-sdk/build-tools
+          ln -sfn /usr/local/lib/android/sdk/cmdline-tools /home/runner/.buildozer/android/platform/android-sdk/cmdline-tools
+          ln -sfn /usr/local/lib/android/sdk/licenses /home/runner/.buildozer/android/platform/android-sdk/licenses
+          ls -la /home/runner/.buildozer/android/platform/android-sdk/
 
       - name: Compila APK
         run: |
