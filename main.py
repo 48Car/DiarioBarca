@@ -1,6 +1,9 @@
 import os
+import traceback
 from datetime import datetime
 from kivy.utils import platform
+from kivy.lang import Builder
+from kivy.uix.label import Label
 
 if platform != "android":
     from kivy.core.window import Window
@@ -19,7 +22,6 @@ from kivymd.uix.dialog import (
     MDDialogButtonContainer,
 )
 from database_barca import DatabaseBarca
-
 from kivymd.uix.label import MDLabel
 from schede import (
     crea_scheda_impianto,
@@ -28,6 +30,7 @@ from schede import (
     crea_riga_scadenza,
     crea_riga_storico_globale,
 )
+
 try:
     from plyer import notification
 except Exception:
@@ -37,20 +40,31 @@ except Exception:
 class DiarioBarcaApp(MDApp):
 
     def build(self):
-        self.theme_cls.theme_style = "Light"
-        self.theme_cls.primary_palette = "Blue"
+        try:
+            self.theme_cls.theme_style = "Light"
+            self.theme_cls.primary_palette = "Blue"
+            return Builder.load_file("diariobarca.kv")
+        except Exception:
+            err = traceback.format_exc()
+            return Label(text=f"Errore build:\n{err}", text_size=(340, None))
 
     def on_start(self):
-        if platform == "android":
-            os.makedirs(self.user_data_dir, exist_ok=True)
-            percorso_db = os.path.join(self.user_data_dir, "barca_manutenzione.db")
-        else:
-            percorso_db = "barca_manutenzione.db"
+        try:
+            if platform == "android":
+                os.makedirs(self.user_data_dir, exist_ok=True)
+                percorso_db = os.path.join(self.user_data_dir, "barca_manutenzione.db")
+            else:
+                percorso_db = "barca_manutenzione.db"
 
-        self.db = DatabaseBarca(percorso_db)
-        self.aggiorna_lista_impianti()
-        self.controlla_notifiche_scadenze()
-        self.avvia_guardiano_android()
+            self.db = DatabaseBarca(percorso_db)
+            self.aggiorna_lista_impianti()
+            self.controlla_notifiche_scadenze()
+            self.avvia_guardiano_android()
+        except Exception:
+            err = traceback.format_exc()
+            if self.root:
+                self.root.clear_widgets()
+                self.root.add_widget(Label(text=f"Errore start:\n{err}", text_size=(340, None)))
 
     def controlla_notifiche_scadenze(self):
         avvisi = self.db.get_avvisi_10_giorni()
