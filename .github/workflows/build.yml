@@ -9,12 +9,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Installa Buildozer e dipendenze (con Java 11)
+      - name: Installa Buildozer e dipendenze (con Java 17)
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y zip unzip openjdk-11-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake gettext lib32stdc++6 lib32z1
-          sudo update-java-alternatives -s java-1.11.0-openjdk-amd64 || true
+          sudo apt-get install -y zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake gettext lib32stdc++6 lib32z1
+          sudo update-java-alternatives -s java-1.17.0-openjdk-amd64 || true
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
@@ -31,16 +31,17 @@ jobs:
       - name: Compila APK
         run: |
           unset ANDROID_NDK_HOME ANDROID_NDK_ROOT ANDROID_NDK_LATEST_HOME ANDROID_NDK
-          export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
           export PATH=$JAVA_HOME/bin:$PATH
           sed -i 's/warn_on_root.*/warn_on_root = 0/g' buildozer.spec
           sed -i 's/python3,/python3==3.11.5,hostpython3==3.11.5,/g' buildozer.spec
           sed -i 's/kivymd==2.0.1.dev0/kivymd==2.0.0/g' buildozer.spec
           sed -i 's/android.api = 33/android.api = 34\nandroid.ndk = 25b\nandroid.skip_update = True/g' buildozer.spec
-          (yes | buildozer -v android debug > build.log 2>&1) || (grep -B 40 "gradlew clean assembleDebug" build.log | tail -n 30; grep -A 30 "gradlew clean assembleDebug" build.log | head -n 30; exit 1)
+          (yes | buildozer -v android debug > build.log 2>&1) || (tail -n 40 build.log; exit 1)
 
       - name: Carica APK pronto
         uses: actions/upload-artifact@v5
         with:
           name: DiarioBarca-APK
           path: bin/*.apk
+
