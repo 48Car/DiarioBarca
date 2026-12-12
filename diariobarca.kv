@@ -1,0 +1,259 @@
+MDScreenManager:
+
+    # --- SCHERMATA 0: COPERTINA DI ACCESSO ---
+    MDScreen:
+        name: "benvenuto"
+        md_bg_color: app.theme_cls.backgroundColor
+
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: "32dp"
+            spacing: "18dp"
+
+            Widget:
+
+            Image:
+                source: "copertina.png"
+                size_hint: None, None
+                size: "220dp", "180dp"
+                pos_hint: {"center_x": 0.5}
+
+            MDLabel:
+                text: "Diario Barca"
+                font_style: "Display"
+                role: "small"
+                halign: "center"
+                adaptive_height: True
+
+            MDLabel:
+                text: "Manutenzioni, scadenze e storico di bordo"
+                font_style: "Body"
+                role: "large"
+                halign: "center"
+                adaptive_height: True
+
+            Widget:
+
+            MDButton:
+                style: "filled"
+                pos_hint: {"center_x": 0.5}
+                on_release: app.root.current = "home"
+                MDButtonText:
+                    text: "Apri Diario"
+
+
+    # --- SCHERMATA 1: PLANCIA PRINCIPALE ---
+    MDScreen:
+        name: "home"
+        md_bg_color: app.theme_cls.backgroundColor
+
+        MDBoxLayout:
+            orientation: "vertical"
+
+            MDTopAppBar:
+                type: "small"
+                size_hint_y: None
+                height: "64dp"
+                MDTopAppBarTitle:
+                    text: "Diario Barca"
+                MDTopAppBarTrailingButtonContainer:
+                    MDActionTopAppBarButton:
+                        icon: "history"
+                        on_release: app.apri_storico_generale()
+                    MDActionTopAppBarButton:
+                        icon: "calendar-clock"
+                        on_release: app.apri_scadenziario()
+
+
+            MDBoxLayout:
+                id: box_contatore
+                size_hint_y: None
+                height: "0dp"
+                opacity: 0
+                disabled: True
+                padding: ["14dp", "4dp", "14dp", "4dp"]
+
+                MDCard:
+                    style: "filled"
+                    size_hint_y: None
+                    height: "48dp"
+                    padding: ["14dp", "6dp", "8dp", "6dp"]
+                    radius: ["12dp"]
+                    on_release: app.apri_finestra_contatore()
+
+                    MDIcon:
+                        icon: "speedometer"
+                        pos_hint: {"center_y": 0.5}
+
+                    MDLabel:
+                        id: label_contatore_attuale
+                        text: "Contatore attuale: 0"
+                        font_style: "Title"
+                        role: "small"
+                        pos_hint: {"center_y": 0.5}
+                        padding: ["10dp", 0, 0, 0]
+
+                    MDIcon:
+                        icon: "pencil-outline"
+                        pos_hint: {"center_y": 0.5}
+
+            MDScrollView:
+                MDGridLayout:
+                    id: lista_impianti
+                    cols: 2
+                    adaptive_height: True
+                    padding: "14dp"
+                    spacing: "12dp"
+
+        MDFabButton:
+            icon: "plus"
+            style: "standard"
+
+
+            pos_hint: {"right": 0.94, "y": 0.04}
+            on_release: app.apri_finestra_nuova_area()
+
+    # --- SCHERMATA 2: DETTAGLIO COMPONENTI DELL'AREA ---
+    MDScreen:
+        name: "dettaglio"
+        md_bg_color: app.theme_cls.backgroundColor
+
+        MDBoxLayout:
+            orientation: "vertical"
+
+            MDTopAppBar:
+                type: "small"
+                MDTopAppBarLeadingButtonContainer:
+                    MDActionTopAppBarButton:
+                        icon: "arrow-left"
+                        on_release: app.torna_a_home()
+                MDTopAppBarTitle:
+                    id: titolo_dettaglio
+                    text: "Area"
+
+            MDScrollView:
+                MDBoxLayout:
+                    id: lista_elementi
+                    orientation: "vertical"
+                    adaptive_height: True
+                    padding: "16dp"
+                    spacing: "12dp"
+
+        MDFabButton:
+            icon: "plus"
+            style: "standard"
+            pos_hint: {"right": 0.94, "y": 0.04}
+            on_release: app.apri_finestra_nuovo_elemento()
+
+    # --- SCHERMATA 3: DETTAGLIO LAVORO E STORICO ---
+    MDScreen:
+        name: "storico"
+        md_bg_color: app.theme_cls.backgroundColor
+
+        MDBoxLayout:
+            orientation: "vertical"
+
+            MDTopAppBar:
+                type: "small"
+                MDTopAppBarLeadingButtonContainer:
+                    MDActionTopAppBarButton:
+                        icon: "arrow-left"
+                        on_release: app.torna_a_dettaglio()
+                MDTopAppBarTitle:
+                    id: titolo_storico
+                    text: "Componente"
+
+            MDBoxLayout:
+                orientation: "vertical"
+                adaptive_height: True
+                padding: ["16dp", "12dp", "16dp", "4dp"]
+
+                MDCard:
+                    style: "filled"
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: "92dp"
+                    padding: "14dp"
+                    spacing: "6dp"
+                    radius: ["14dp"]
+
+                    MDLabel:
+                        id: label_ultimo_lavoro
+                        text: "Ultimo lavoro: nessuno"
+                        font_style: "Body"
+                        role: "medium"
+
+                    MDLabel:
+                        id: label_prossima_scadenza
+                        text: "Prossima scadenza: da definire"
+                        font_style: "Title"
+                        role: "small"
+
+            MDScrollView:
+                MDBoxLayout:
+                    id: lista_interventi
+                    orientation: "vertical"
+                    adaptive_height: True
+                    padding: "16dp"
+                    spacing: "10dp"
+
+        MDFabButton:
+            icon: "plus"
+            style: "standard"
+            pos_hint: {"right": 0.94, "y": 0.04}
+            on_release: app.apri_finestra_nuovo_intervento()
+
+    # --- SCHERMATA 4: SCADENZIARIO GENERALE ---
+    MDScreen:
+        name: "scadenze"
+        md_bg_color: app.theme_cls.backgroundColor
+
+        MDBoxLayout:
+            orientation: "vertical"
+
+            MDTopAppBar:
+                type: "small"
+                size_hint_y: None
+                height: "64dp"
+                MDTopAppBarLeadingButtonContainer:
+                    MDActionTopAppBarButton:
+                        icon: "arrow-left"
+                        on_release: app.torna_a_home()
+                MDTopAppBarTitle:
+                    text: "Scadenziario"
+
+            MDScrollView:
+                MDBoxLayout:
+                    id: lista_scadenze
+                    orientation: "vertical"
+                    adaptive_height: True
+                    padding: "16dp"
+                    spacing: "10dp"
+
+    # --- SCHERMATA 5: STORICO GENERALE DI TUTTI I LAVORI ---
+    MDScreen:
+        name: "tutto_storico"
+        md_bg_color: app.theme_cls.backgroundColor
+
+        MDBoxLayout:
+            orientation: "vertical"
+
+            MDTopAppBar:
+                type: "small"
+                size_hint_y: None
+                height: "64dp"
+                MDTopAppBarLeadingButtonContainer:
+                    MDActionTopAppBarButton:
+                        icon: "arrow-left"
+                        on_release: app.torna_a_home()
+                MDTopAppBarTitle:
+                    text: "Storico Lavori"
+
+            MDScrollView:
+                MDBoxLayout:
+                    id: lista_tutto_storico
+                    orientation: "vertical"
+                    adaptive_height: True
+                    padding: "16dp"
+                    spacing: "10dp"
+
