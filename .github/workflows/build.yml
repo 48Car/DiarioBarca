@@ -9,21 +9,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Installa Buildozer, Java 17 e dipendenze
+      - name: Collega aidl preinstallato da GitHub
+        run: |
+          AIDL_PATH=$(find /usr/local/lib/android/sdk/build-tools -name "aidl" | head -n 1)
+          echo "Trovato aidl in: $AIDL_PATH"
+          sudo ln -sf "$AIDL_PATH" /usr/local/bin/aidl
+
+      - name: Installa Buildozer e dipendenze
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y zip unzip wget openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake gettext lib32stdc++6 lib32z1
+          sudo apt-get install -y zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake gettext lib32stdc++6 lib32z1
           pip install --break-system-packages buildozer cython==0.29.36
-
-      - name: Installa Android SDK e aidl
-        run: |
-          mkdir -p $HOME/android-sdk/cmdline-tools
-          wget -q https://google.com -O /tmp/cmdline-tools.zip
-          unzip -q /tmp/cmdline-tools.zip -d $HOME/android-sdk/cmdline-tools
-          mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
-          yes | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/android-sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          sudo ln -sf $HOME/android-sdk/build-tools/34.0.0/aidl /usr/local/bin/aidl
 
       - name: Compila APK
         run: |
@@ -36,4 +33,3 @@ jobs:
         with:
           name: DiarioBarca-APK
           path: bin/*.apk
-
