@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,db
 version = 1.0
 
-requirements = python3,kivy==2.3.0,kivymd==2.0.1.dev0,plyer,sqlite3,pillow
+requirements = python3,kivy==2.3.0,kivymd==2.0.0,asynckivy,materialyoucolor,plyer,sqlite3,pillow
 
 icon.filename = %(source.dir)s/icona.png
 presplash.filename = %(source.dir)s/icona.png
