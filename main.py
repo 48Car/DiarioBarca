@@ -1,6 +1,10 @@
+import os
 from datetime import datetime
-from kivy.core.window import Window
-Window.size = (380, 760)
+from kivy.utils import platform
+
+if platform != "android":
+    from kivy.core.window import Window
+    Window.size = (380, 760)
 
 from kivy.uix.widget import Widget
 from kivymd.app import MDApp
@@ -37,7 +41,13 @@ class DiarioBarcaApp(MDApp):
         self.theme_cls.primary_palette = "Blue"
 
     def on_start(self):
-        self.db = DatabaseBarca()
+        if platform == "android":
+            os.makedirs(self.user_data_dir, exist_ok=True)
+            percorso_db = os.path.join(self.user_data_dir, "barca_manutenzione.db")
+        else:
+            percorso_db = "barca_manutenzione.db"
+
+        self.db = DatabaseBarca(percorso_db)
         self.aggiorna_lista_impianti()
         self.controlla_notifiche_scadenze()
         self.avvia_guardiano_android()
@@ -76,26 +86,23 @@ class DiarioBarcaApp(MDApp):
         self.dialogo_avvisi.open()
 
     def avvia_guardiano_android(self):
+        if platform != "android":
+            return
         try:
-            from jnius import autoclass
-            service = autoclass("org.diariobarca.diariobarca.ServiceScadenze")
-            mActivity = autoclass("org.kivy.android.PythonActivity").mActivity
-            service.start(mActivity, "")
+            from android.permissions import request_permissions, Permission
+            request_permissions([Permission.POST_NOTIFICATIONS])
         except Exception:
-            # Su PC Windows ignora silenziosamente perché non siamo su Android
             pass
-
+        try:
+            from android import AndroidService
+            service = AndroidService("Diario Barca", "Controllo scadenze attivo")
+            service.start("service started")
+        except Exception as e:
+            print("Servizio non avviato:", e)
 
     # --- SCHERMATA 1: HOME E CONTATORE INTELLIGENTE ---
     def aggiorna_barra_contatore(self):
         box = self.root.ids.box_contatore
-        #if self.db.ha_elementi_a_contatore():
-            #attuale = self.db.get_contatore_attuale()
-            #self.root.ids.label_contatore_attuale.text = f"Contatore attuale: {attuale}"
-            #box.height = "56dp"
-            #box.opacity = 1
-            #box.disabled = False
-        #else:
         box.height = "0dp"
         box.opacity = 0
         box.disabled = True
@@ -470,7 +477,6 @@ class DiarioBarcaApp(MDApp):
                 box.add_widget(crea_riga_storico_globale(lav))
 
         self.root.current = "tutto_storico"
-
 
 
 if __name__ == "__main__":
