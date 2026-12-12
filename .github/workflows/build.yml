@@ -30,10 +30,9 @@ jobs:
       - name: Compila APK
         run: |
           sed -i 's/warn_on_root.*/warn_on_root = 0/g' buildozer.spec
-          sed -i 's/android.api = 33/android.api = 34/g' buildozer.spec
           sed -i 's/python3,/python3==3.11.6,/g' buildozer.spec
-          echo "android.ndk = 25b" >> buildozer.spec
-          echo "android.skip_update = True" >> buildozer.spec
+          sed -i 's/android.api = 33/android.api = 34\nandroid.ndk = 25b\nandroid.skip_update = True/g' buildozer.spec
+          grep -E "android\.|requirements" buildozer.spec
           yes | buildozer -v android debug
 
       - name: Carica APK pronto
@@ -41,3 +40,4 @@ jobs:
         with:
           name: DiarioBarca-APK
           path: bin/*.apk
+
